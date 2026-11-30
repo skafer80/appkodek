@@ -92,24 +92,52 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        async function pgWriteClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            textarea.setSelectionRange(0, textarea.value.length);
+
+            const copied = document.execCommand('copy');
+            textarea.remove();
+
+            if (!copied) {
+                throw new Error('Copia non supportata dal browser.');
+            }
+        }
+
         async function pgCopy(btn, value) {
             const text = (value ?? '').toString();
-            const td = btn.closest('td');
+            const container = btn.closest('.pg-data-item, td');
             try {
-                await navigator.clipboard.writeText(text);
-                td.classList.add('pg-cell-copied');
+                await pgWriteClipboard(text);
+                container?.classList.add('pg-cell-copied');
                 btn.classList.add('copied');
-                btn.querySelector('i').className = 'fa fa-check';
-            } catch {
-                alert('Copia non riuscita. Verifica i permessi del browser.');
+                const icon = btn.querySelector('i');
+                if (icon) {
+                    icon.className = 'fa fa-check';
+                }
+            } catch (error) {
+                console.error('Copia non riuscita:', error);
+                alert('Copia non riuscita. Il browser non consente l’accesso agli appunti.');
             }
         }
 
         function pgResetCopied(btn) {
             const scope = btn.closest('.pg-card') || document;
 
-            scope.querySelectorAll('.pg-cell-copied').forEach((td) => {
-                td.classList.remove('pg-cell-copied');
+            scope.querySelectorAll('.pg-cell-copied').forEach((container) => {
+                container.classList.remove('pg-cell-copied');
             });
 
             scope.querySelectorAll('.pg-copy-btn.copied').forEach((copyBtn) => {
