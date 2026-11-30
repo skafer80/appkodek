@@ -23,6 +23,7 @@
         .pg-section-rose { --section-bg: #fff6f8; --section-border: #f5cfda; --section-accent: #cf5274; --section-title-bg: #f9dfe7; --section-text: #8f2f4b; }
         .pg-section-cyan { --section-bg: #f2fbfc; --section-border: #c6eaee; --section-accent: #278f9c; --section-title-bg: #d8f1f4; --section-text: #17616a; }
         .pg-section-slate { --section-bg: #f7f8fa; --section-border: #d8dde5; --section-accent: #667085; --section-title-bg: #e8ebf0; --section-text: #344054; }
+        .pg-section-course { --section-bg: #f2f8fa; --section-border: #bddde3; --section-accent: #167486; --section-title-bg: #d5edf1; --section-text: #0d5360; }
         .pg-data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
         .pg-data-item { position: relative; min-width: 0; padding: 9px 36px 9px 10px; border: 1px solid #eaecf0; border-radius: 6px; background: #fcfcfd; }
         .pg-data-label { display: block; margin-bottom: 3px; color: #667085; font-size: .75rem; font-weight: 600; text-transform: uppercase; }
@@ -31,8 +32,10 @@
     </style>
 
     @php
-        $campiAnagrafici = [
+        $campiCompetenza = [
             'competenze_tecniche_corso' => 'Competenze tecniche corso',
+        ];
+        $campiAnagrafici = [
             'nome' => 'Nome', 'cognome' => 'Cognome', 'codice_fiscale' => 'Codice fiscale',
             'cf_provvisorio' => 'CF provvisorio', 'data_di_nascita' => 'Data di nascita',
             'prov_nascita' => 'Provincia di nascita', 'comune_di_nascita' => 'Comune di nascita',
@@ -136,6 +139,7 @@
 
                         <div class="pg-student-body">
                             @foreach ([
+                                ['Competenze tecniche del corso', $campiCompetenza, 'pg-section-course'],
                                 ['Anagrafica', $campiAnagrafici, 'pg-section-blue'],
                                 ['Residenza e contatti allievo', $campiResidenzaAllievo, 'pg-section-green'],
                                 ["Documento dell'allievo", $campiDocumento, 'pg-section-amber'],
