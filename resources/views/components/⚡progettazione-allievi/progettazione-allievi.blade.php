@@ -123,6 +123,9 @@
                                     <span class="pg-student-number">{{ $loop->iteration }}</span>
                                     <div class="pg-student-identity">
                                         <strong>{{ $studente->cognome }} {{ $studente->nome }}</strong>
+                                        @if ($studente->annualita_provenienza === 4)
+                                            <span class="pg-course-badge" style="--badge-bg: #fef3f2; --badge-text: #b42318; --badge-border: #fecdca;">Bocciato</span>
+                                        @endif
                                         @if ($competenza !== '')
                                             <span class="pg-course-badge" style="--badge-bg: {{ $badgeBg }}; --badge-text: {{ $badgeText }}; --badge-border: {{ $badgeBorder }};">{{ $competenza }}</span>
                                         @endif
