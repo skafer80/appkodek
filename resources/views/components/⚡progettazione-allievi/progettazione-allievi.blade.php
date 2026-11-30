@@ -6,7 +6,9 @@
         .pg-student-summary::-webkit-details-marker { display: none; }
         .pg-student-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .pg-student-summary-main { display: flex; align-items: center; gap: 10px; }
+        .pg-student-identity { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .pg-student-number { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; border-radius: 50%; background: #0d6efd; color: #fff; font-weight: 700; }
+        .pg-course-badge { display: inline-flex; align-items: center; max-width: 100%; padding: 4px 9px; border: 1px solid var(--badge-border); border-radius: 999px; background: var(--badge-bg); color: var(--badge-text); font-size: .72rem; font-weight: 700; line-height: 1.25; }
         .pg-student-meta { display: flex; gap: 16px; flex-wrap: wrap; color: #667085; font-size: .88rem; }
         .pg-student-chevron { transition: transform .2s ease; }
         .pg-student-card[open] .pg-student-chevron { transform: rotate(180deg); }
@@ -22,11 +24,16 @@
 
     @php
         $campiAnagrafici = [
+            'competenze_tecniche_corso' => 'Competenze tecniche corso',
             'nome' => 'Nome', 'cognome' => 'Cognome', 'codice_fiscale' => 'Codice fiscale',
             'cf_provvisorio' => 'CF provvisorio', 'data_di_nascita' => 'Data di nascita',
             'prov_nascita' => 'Provincia di nascita', 'comune_di_nascita' => 'Comune di nascita',
             'sesso' => 'Sesso', 'cittadinanza' => 'Cittadinanza', 'soggetto_disabile' => 'Disabile',
-            'competenze_tecniche_corso' => 'Competenze tecniche corso',
+        ];
+        $campiResidenzaAllievo = [
+            'indirizzo' => 'Indirizzo', 'numero_civico' => 'Numero civico', 'cap' => 'CAP',
+            'comune_residenza' => 'Comune di residenza', 'prov_residenza' => 'Provincia di residenza',
+            'telefono' => 'Telefono', 'email' => 'Email',
         ];
         $campiDocumento = [
             'doc_tipologia' => 'Tipo documento', 'doc_numero' => 'Numero documento',
@@ -37,20 +44,39 @@
             'allievo_continuita' => 'Continuità', 'allievo_apprendista' => 'Apprendista',
             'annualita_provenienza' => 'Annualità provenienza',
             'provenienza_scuola_grado' => 'Grado provenienza', 'percorso_provenienza' => 'Percorso provenienza',
+            'percorso_provenienza_n' => 'N. percorso',
             'qualifica_terzi' => 'Qualifica terzi', 'qualifica_terzi_data' => 'Data qualifica',
+            'qualifica_terzi_n' => 'N. qualifica',
             'provenienza_scuola_nome' => 'Scuola provenienza', 'subordine1' => 'Subordine 1',
             'subordine2' => 'Subordine 2',
         ];
-        $campiGenitore = [
+        $campiAnagraficaGenitore = [
             'genitore_nome' => 'Nome', 'genitore_cognome' => 'Cognome', 'genitore_cf' => 'Codice fiscale',
             'genitore_nato_a' => 'Nato/a a', 'genitore_nato_il' => 'Nato/a il', 'genitore_sesso' => 'Sesso',
-            'genitore_email' => 'Email', 'genitore_telefono' => 'Telefono',
+        ];
+        $campiResidenzaGenitore = [
             'genitore_indirizzo' => 'Indirizzo', 'genitore_numero_civico' => 'Numero civico',
             'genitore_cap' => 'CAP', 'genitore_comune' => 'Comune', 'genitore_provincia' => 'Provincia',
+            'genitore_telefono' => 'Telefono', 'genitore_email' => 'Email',
+        ];
+        $campiDocumentoGenitore = [
             'genitore_doc_tipologia' => 'Tipo documento', 'genitore_doc_numero' => 'Numero documento',
             'genitore_doc_rilasciato_da' => 'Documento rilasciato da',
             'genitore_doc_data_rilascio' => 'Data rilascio', 'genitore_doc_scadenza' => 'Scadenza documento',
         ];
+        $campiGenitore = $campiAnagraficaGenitore + $campiResidenzaGenitore + $campiDocumentoGenitore;
+        $paletteBadge = [
+            ['#e8f1ff', '#175cd3', '#b2ccff'], ['#ecfdf3', '#027a48', '#abefc6'],
+            ['#fff6ed', '#c4320a', '#fedf89'], ['#f4f3ff', '#5925dc', '#d9d6fe'],
+            ['#fdf2fa', '#c11574', '#fcceee'], ['#ecfdff', '#0e7090', '#a5f0fc'],
+        ];
+        $coloriCompetenze = collect($studenti)
+            ->map(fn ($studente) => trim((string) $studente->competenze_tecniche_corso))
+            ->filter()
+            ->unique()
+            ->values()
+            ->mapWithKeys(fn ($competenza, $indice) => [$competenza => $indice % count($paletteBadge)])
+            ->all();
     @endphp
 
     <div class="pg-card" style="margin-top: 12px;">
@@ -75,13 +101,21 @@
                     @php
                         $haGenitore = collect(array_keys($campiGenitore))
                             ->contains(fn ($campo) => filled($studente->{$campo}));
+                        $competenza = trim((string) $studente->competenze_tecniche_corso);
+                        $indiceColore = $coloriCompetenze[$competenza] ?? 0;
+                        [$badgeBg, $badgeText, $badgeBorder] = $paletteBadge[$indiceColore];
                     @endphp
                     <details class="pg-student-card" @if ($loop->first) open @endif>
                         <summary class="pg-student-summary">
                             <div class="pg-student-summary-row">
                                 <div class="pg-student-summary-main">
                                     <span class="pg-student-number">{{ $loop->iteration }}</span>
-                                    <strong>{{ $studente->cognome }} {{ $studente->nome }}</strong>
+                                    <div class="pg-student-identity">
+                                        <strong>{{ $studente->cognome }} {{ $studente->nome }}</strong>
+                                        @if ($competenza !== '')
+                                            <span class="pg-course-badge" style="--badge-bg: {{ $badgeBg }}; --badge-text: {{ $badgeText }}; --badge-border: {{ $badgeBorder }};">{{ $competenza }}</span>
+                                        @endif
+                                    </div>
                                 </div>
                                 <div class="pg-student-meta">
                                     <span>CF: {{ $studente->codice_fiscale ?: '-' }}</span>
@@ -95,6 +129,7 @@
                         <div class="pg-student-body">
                             @foreach ([
                                 ['Anagrafica', $campiAnagrafici],
+                                ['Residenza e contatti allievo', $campiResidenzaAllievo],
                                 ["Documento dell'allievo", $campiDocumento],
                                 ['Percorso formativo', $campiPercorso],
                             ] as [$titolo, $campi])
@@ -114,19 +149,25 @@
                             @endforeach
 
                             @if ($haGenitore)
-                                <section class="pg-data-section">
-                                    <h3>Genitore</h3>
-                                    <div class="pg-data-grid">
-                                        @foreach ($campiGenitore as $campo => $etichetta)
-                                            @php($valore = $studente->{$campo})
-                                            <div class="pg-data-item">
-                                                <span class="pg-data-label">{{ $etichetta }}</span>
-                                                <span class="pg-data-value">{{ filled($valore) ? $valore : '-' }}</span>
-                                                <button type="button" class="pg-copy-btn" onclick="pgCopy(this, {{ json_encode($valore) }})"><i class="fa fa-copy"></i></button>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </section>
+                                @foreach ([
+                                    ['Anagrafica genitore', $campiAnagraficaGenitore],
+                                    ['Documento genitore', $campiDocumentoGenitore],
+                                    ['Residenza e contatti genitore', $campiResidenzaGenitore],
+                                ] as [$titoloGenitore, $campiGruppoGenitore])
+                                    <section class="pg-data-section">
+                                        <h3>{{ $titoloGenitore }}</h3>
+                                        <div class="pg-data-grid">
+                                            @foreach ($campiGruppoGenitore as $campo => $etichetta)
+                                                @php($valore = $studente->{$campo})
+                                                <div class="pg-data-item">
+                                                    <span class="pg-data-label">{{ $etichetta }}</span>
+                                                    <span class="pg-data-value">{{ filled($valore) ? $valore : '-' }}</span>
+                                                    <button type="button" class="pg-copy-btn" onclick="pgCopy(this, {{ json_encode($valore) }})"><i class="fa fa-copy"></i></button>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </section>
+                                @endforeach
                             @endif
                         </div>
                     </details>
