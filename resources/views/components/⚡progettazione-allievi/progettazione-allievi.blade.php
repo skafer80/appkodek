@@ -13,8 +13,16 @@
         .pg-student-chevron { transition: transform .2s ease; }
         .pg-student-card[open] .pg-student-chevron { transform: rotate(180deg); }
         .pg-student-body { padding: 16px; border-top: 1px solid #e5e7eb; }
-        .pg-data-section + .pg-data-section { margin-top: 20px; }
-        .pg-data-section h3 { margin: 0 0 10px; font-size: 1rem; }
+        .pg-data-section { padding: 14px; border: 1px solid var(--section-border); border-left: 5px solid var(--section-accent); border-radius: 8px; background: var(--section-bg); }
+        .pg-data-section + .pg-data-section { margin-top: 14px; }
+        .pg-data-section h3 { display: inline-flex; align-items: center; margin: 0 0 12px; padding: 5px 10px; border-radius: 6px; background: var(--section-title-bg); color: var(--section-text); font-size: 1rem; }
+        .pg-section-blue { --section-bg: #f5f9ff; --section-border: #cfe0ff; --section-accent: #3478d4; --section-title-bg: #dceaff; --section-text: #184b8a; }
+        .pg-section-green { --section-bg: #f3fbf6; --section-border: #c6ead2; --section-accent: #2e9d5b; --section-title-bg: #d9f2e2; --section-text: #17653a; }
+        .pg-section-amber { --section-bg: #fffaf0; --section-border: #f5ddb0; --section-accent: #d68a16; --section-title-bg: #fce9c3; --section-text: #8a5108; }
+        .pg-section-purple { --section-bg: #f9f7ff; --section-border: #ddd4ff; --section-accent: #7656d6; --section-title-bg: #e9e3ff; --section-text: #4d349b; }
+        .pg-section-rose { --section-bg: #fff6f8; --section-border: #f5cfda; --section-accent: #cf5274; --section-title-bg: #f9dfe7; --section-text: #8f2f4b; }
+        .pg-section-cyan { --section-bg: #f2fbfc; --section-border: #c6eaee; --section-accent: #278f9c; --section-title-bg: #d8f1f4; --section-text: #17616a; }
+        .pg-section-slate { --section-bg: #f7f8fa; --section-border: #d8dde5; --section-accent: #667085; --section-title-bg: #e8ebf0; --section-text: #344054; }
         .pg-data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
         .pg-data-item { position: relative; min-width: 0; padding: 9px 36px 9px 10px; border: 1px solid #eaecf0; border-radius: 6px; background: #fcfcfd; }
         .pg-data-label { display: block; margin-bottom: 3px; color: #667085; font-size: .75rem; font-weight: 600; text-transform: uppercase; }
@@ -128,12 +136,12 @@
 
                         <div class="pg-student-body">
                             @foreach ([
-                                ['Anagrafica', $campiAnagrafici],
-                                ['Residenza e contatti allievo', $campiResidenzaAllievo],
-                                ["Documento dell'allievo", $campiDocumento],
-                                ['Percorso formativo', $campiPercorso],
-                            ] as [$titolo, $campi])
-                                <section class="pg-data-section">
+                                ['Anagrafica', $campiAnagrafici, 'pg-section-blue'],
+                                ['Residenza e contatti allievo', $campiResidenzaAllievo, 'pg-section-green'],
+                                ["Documento dell'allievo", $campiDocumento, 'pg-section-amber'],
+                                ['Percorso formativo', $campiPercorso, 'pg-section-purple'],
+                            ] as [$titolo, $campi, $classeColore])
+                                <section class="pg-data-section {{ $classeColore }}">
                                     <h3>{{ $titolo }}</h3>
                                     <div class="pg-data-grid">
                                         @foreach ($campi as $campo => $etichetta)
@@ -150,11 +158,11 @@
 
                             @if ($haGenitore)
                                 @foreach ([
-                                    ['Anagrafica genitore', $campiAnagraficaGenitore],
-                                    ['Documento genitore', $campiDocumentoGenitore],
-                                    ['Residenza e contatti genitore', $campiResidenzaGenitore],
-                                ] as [$titoloGenitore, $campiGruppoGenitore])
-                                    <section class="pg-data-section">
+                                    ['Anagrafica genitore', $campiAnagraficaGenitore, 'pg-section-rose'],
+                                    ['Documento genitore', $campiDocumentoGenitore, 'pg-section-cyan'],
+                                    ['Residenza e contatti genitore', $campiResidenzaGenitore, 'pg-section-slate'],
+                                ] as [$titoloGenitore, $campiGruppoGenitore, $classeColoreGenitore])
+                                    <section class="pg-data-section {{ $classeColoreGenitore }}">
                                         <h3>{{ $titoloGenitore }}</h3>
                                         <div class="pg-data-grid">
                                             @foreach ($campiGruppoGenitore as $campo => $etichetta)
