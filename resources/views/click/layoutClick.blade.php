@@ -67,7 +67,10 @@
         .pg-table th { background: var(--head); font-weight: 700; position: sticky; top: 0; z-index: 1; }
         .pg-table tbody tr:nth-child(odd) { background: #ffffff; }
         .pg-table tbody tr:nth-child(even) { background: #f1fcca; }
-        .pg-copy-cell { white-space: nowrap; }
+        .pg-copy-cell { white-space: nowrap; cursor: pointer; transition: background-color .15s ease; }
+        .pg-copy-cell:hover { background: rgba(23,78,166,.08); }
+        .pg-data-item:has(.pg-copy-btn) { cursor: pointer; transition: background-color .15s ease; }
+        .pg-data-item:has(.pg-copy-btn):hover { background: rgba(23,78,166,.08); }
         .pg-cell-copied { background: #d8f3dc !important; }
         .pg-copy-btn { border: 0; background: transparent; color: var(--copy); margin-left: 6px; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
         .pg-copy-btn:hover { background: rgba(23,78,166,.1); }
@@ -148,6 +151,16 @@
                 }
             });
         }
+
+        document.addEventListener('click', (event) => {
+            const copyContainer = event.target.closest('.pg-copy-cell, .pg-data-item');
+
+            if (!copyContainer || event.target.closest('.pg-copy-btn')) {
+                return;
+            }
+
+            copyContainer.querySelector('.pg-copy-btn')?.click();
+        });
     </script>
 </body>
 </html>
